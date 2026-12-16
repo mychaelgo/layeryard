@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LayerYard Studio reference</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;font:15px/1.45 Geist,system-ui,sans-serif;background:#fff;color:#14171a}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:40px}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}svg{display:block}
+.pick{position:sticky;top:0;z-index:9;display:flex;gap:4px;align-items:center;padding:8px 16px;background:#14171a;color:#fff;overflow-x:auto}
+.pick button{flex:none;padding:0 16px;border-radius:8px;color:#b9c0c7}.pick [aria-selected=true]{background:#fff;color:#14171a;font-weight:600}.pick span{flex:none;margin-left:auto;padding-left:16px;color:#b9c0c7;font-size:13px}
+[hidden]{display:none!important}.num{font-variant-numeric:tabular-nums}
+.view{min-height:100vh}
+.spool{display:inline-block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--hole) 0 3px,transparent 3.5px),conic-gradient(var(--c) calc(var(--p)*1%),var(--rest) 0);box-shadow:inset 0 0 0 1px rgb(128 128 128/.35)}
+
+/* A */
+#a{--hole:#fff;--rest:#e7e9ec;display:grid;grid-template-columns:216px 1fr;background:#f6f7f8}
+#a nav{background:#fff;padding:24px 12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid #e7e9ec}
+#a nav b{font-size:18px;padding:0 12px 20px;letter-spacing:-.02em}
+#a nav button{text-align:left;padding:0 12px;border-radius:10px;color:#58616a;font-weight:500}#a nav .on{background:#eef2ff;color:#1d4fd8}
+#a main{padding:28px 32px 40px;max-width:1400px}
+#a .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+#a h1{font-size:28px;letter-spacing:-.03em;font-weight:650}#a .top p{color:#58616a}
+.add{background:#2456e6;color:#fff!important;border-radius:10px;padding:0 18px;font-weight:600}
+#a .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+#a article{background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+#a .stage{height:250px;display:grid;place-items:center;position:relative;background:var(--tint)}
+#a .stage svg{height:225px}#a .state{position:absolute;left:16px;top:16px;font-weight:600;font-size:14px;padding:5px 11px;border-radius:99px;background:#fff}
+#a .warn .state{background:#b4461b;color:#fff}
+#a .body{padding:20px;display:flex;flex-direction:column;gap:14px;flex:1}
+#a h2{font-size:20px;letter-spacing:-.02em}#a .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+#a .mut{color:#58616a}#a .big{font-size:20px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+.bar{height:8px;border-radius:8px;background:#e7e9ec;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:#2456e6}
+#a .sp{display:flex;gap:14px;margin-top:auto;padding-top:4px}#a .sp li{display:flex;gap:6px;align-items:center;font-size:13px;color:#58616a}
+#a .act{display:flex;gap:8px}#a .act button{flex:1;border-radius:10px;background:#f0f2f4;font-weight:600}#a .act .p{background:#14171a;color:#fff}
+
+@media(max-width:900px){#a{grid-template-columns:minmax(0,1fr)}#a nav{flex-direction:row;overflow-x:auto;padding:8px 12px;align-items:center}#a nav b{padding:0 12px 0 4px}#a nav button{flex:none}#a main{padding:20px 16px}}}
+.view{scroll-margin-top:56px}#c .mid{align-items:center}
+dialog{border:0;border-radius:22px;padding:28px;width:min(520px,calc(100vw - 32px));color:#14171a;background:#fff;font:15px/1.45 Geist,system-ui,sans-serif}dialog::backdrop{background:rgb(10 14 20/.55)}
+dialog h2{font-size:24px;letter-spacing:-.03em;margin-bottom:20px}fieldset{border:0;margin:0 0 20px;padding:0}legend,dialog label{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.opts button{border-radius:12px;background:#f0f2f4;min-height:52px;font-weight:600;padding:0 8px}.opts [aria-pressed=true]{background:#e3eaff;color:#1743b8;box-shadow:inset 0 0 0 2px #2456e6}
+dialog input{width:100%;font:16px Geist,sans-serif;min-height:46px;border:1px solid #8a929b;border-radius:10px;padding:0 12px;margin-bottom:14px;color:inherit;background:#fff}dialog .hint{color:#58616a;margin-bottom:20px}
+dialog footer{display:flex;justify-content:flex-end;gap:8px}dialog footer button{padding:0 18px;border-radius:10px;font-weight:600}dialog footer .add:disabled{background:#c9cfd6;color:#3c444c!important;cursor:default}
+</style></head><body>
+<div class="view" id="a"></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>{
+const shade=(h,k)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*k))).toString(16).padStart(2,'0')).join('');
+// Stacked isometric slabs: printed layers solid, the rest as an outline of the top.
+const part=(cols,pct,{n=26,plate='#2b3036',ghost='#7d8791'}={})=>{
+ const W=240,cx=120,base=196,h=5,done=Math.round(n*pct);
+ const iso=(y,s)=>`translate(${cx} ${y}) scale(1 .56) rotate(45)`;
+ const slab=(y,s,f,x='')=>`<rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="${s*.2}" transform="${iso(y)}" fill="${f}" ${x}/>`;
+ const size=i=>78+20*Math.sin(i/n*Math.PI*1.15+.5);
+ let o=slab(base+12,150,shade(plate,.7))+slab(base+6,150,plate);
+ for(let i=0;i<done;i++){const c=cols[Math.floor(i/n*cols.length*1.999)%cols.length],y=base+3-i*h;o+=slab(y,size(i),shade(c,.72))+slab(y-3.4,size(i),i===done-1?shade(c,1.08):c)}
+ if(done<n){for(const i of [done+Math.round((n-done)/2),n])o+=slab(base-i*h,size(i),'none',`stroke="${ghost}" stroke-width="1.2" stroke-dasharray="4 5"`)}
+ return `<svg viewBox="0 18 ${W} 250" aria-hidden="true">${o}</svg>`};
+const P=[
+ {n:'Kobra X',m:'Anycubic Kobra X',j:'Plant label set x40',pct:.64,layer:'Layer 61 of 96',c:['#2c9a5f','#f3f3ee'],tint:'#ffe9df',need:1,free:'48 min left',sub:'once it resumes',s:[['#ee6c2b',64],['#2c9a5f',0],['#f3f3ee',38]]},
+ {n:'U1',m:'Snapmaker U1',j:'Cable clip x24',pct:.47,layer:'Layer 112 of 240',c:['#f4bd2a','#2c9a5f','#f3f3ee','#2a2d33'],tint:'#fff3cf',free:'Free at 14:20',sub:'1 h 12 min left',s:[['#f4bd2a',55],['#2c9a5f',82],['#f3f3ee',38],['#2a2d33',91]]},
+ {n:'X2D',m:'Bambu Lab X2D',j:'Camera mount, rear',pct:.22,layer:'Layer 90 of 410',c:['#3f7bf0'],tint:'#dfe9ff',free:'Free at 18:49',sub:'5 h 41 min left',s:[['#ee6c2b',64],['#2a2d33',91],['#3f7bf0',70]]}];
+const sp=s=>s.map(([c,p])=>`<span class="spool" style="--c:${c};--p:${p}" role="img" aria-label="${p}% left"></span>`).join('');
+const nav=['Fleet','Queue','Files','Filament','Maintenance'].map((x,i)=>`<button class="${i?'':'on'}">${x}</button>`).join('');
+const add='<button class="add">Add printer</button>';
+a.innerHTML=`<nav><b>LayerYard</b>${nav}</nav><main><div class="top"><div><h1>Kobra X needs filament</h1><p>The other two are printing. U1 is free at 14:20.</p></div>${add}</div><div class="grid">${P.map(p=>`<article class="${p.need?'warn':''}" style="--tint:${p.tint}"><div class="stage"><span class="state">${p.need?'Paused':'Printing'}</span>${part(p.c,p.pct)}</div><div class="body"><div class="row"><h2>${p.n}</h2><span class="big num">${p.free}</span></div><div><p>${p.j}</p><p class="mut num">${p.need?'Slot 2 ran out. '+p.layer:p.layer}</p></div><div class="bar"><i style="width:${p.pct*100}%;${p.need?'background:#b4461b':''}"></i></div><ul class="sp">${p.s.map(x=>`<li class="num">${sp([x])}${x[1]}%</li>`).join('')}</ul><div class="act">${p.need?'<button class="p">Resume print</button>':'<button>Pause</button>'}<button>Open</button></div></div></article>`).join('')}</div></main>`;
+
+const B={Snapmaker:{models:['U1'],fields:['Printer address'],hint:'Find the address on the printer, in its network settings.'},'Bambu Lab':{models:['X2D'],fields:['Printer address','Access code','Serial number'],hint:'The access code is on the printer, in its network settings.'},Anycubic:{models:['Kobra X'],fields:['Printer address'],hint:'Turn on LAN mode on the printer first. That disconnects it from the Anycubic cloud.'}};
+let brand=null,model=null;
+const draw=()=>{const q=(list,sel,k)=>`<div class="opts">${list.map(x=>`<button type="button" data-${k}="${x}" aria-pressed="${x===sel}">${x}</button>`).join('')}</div>`;
+dlg.innerHTML=`<h2 id="dt">Add a printer</h2><fieldset><legend>Brand</legend>${q(Object.keys(B),brand,'brand')}</fieldset>${brand?`<fieldset><legend>Model</legend>${q(B[brand].models,model,'model')}</fieldset>`:''}${model?`<label for="pn">Name</label><input id="pn" value="${model}">${B[brand].fields.map((f,i)=>`<label for="f${i}">${f}</label><input id="f${i}" autocomplete="off">`).join('')}<p class="hint">${B[brand].hint}</p>`:''}<footer><button type="button" data-close>Cancel</button><button type="button" class="add" data-close ${model?'':'disabled'}>Add printer</button></footer>`};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.closest('.view')&&t.classList.contains('add')){brand=model=null;draw();dlg.showModal()}
+ else if(t.dataset.brand){brand=t.dataset.brand;model=null;draw();dlg.querySelector(`[data-brand="${brand}"]`).focus()}
+ else if(t.dataset.model){model=t.dataset.model;draw();dlg.querySelector('#f0').focus()}
+ else if('close' in t.dataset)dlg.close()});
+}</script></body></html>

@@ -48,6 +48,9 @@ function readFleet(data: unknown): Printer[] | null {
   }
 }
 
+/** The server sends something at least every 15 seconds, so this long without a word means it is gone. */
+export const SILENCE = 40_000;
+
 /** Quick at first for a server restart, then every ten seconds. */
 export function retryDelay(attempt: number): number {
   return Math.min(10_000, 500 * 2 ** attempt);

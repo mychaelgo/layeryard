@@ -1,62 +1,56 @@
 # Interface design
 
-The reader is the person who runs the printers. They stand in a workshop, often with a phone in one hand and a scraper in the other. The fleet screen answers one question: which printer needs me now, and what do I do there?
+The reader is the person who runs the printers, often standing in a workshop with a phone. The fleet screen answers one question: which printer needs me now, and what do I do there?
+
+The direction is called Studio. `docs/design/studio.html` is the reference. Open it in a browser. Match its proportions, colour and type, then handle the states it does not show.
 
 ## The idea
 
-Printing is layers stacked from a plate, so progress is drawn that way. Each printer shows its job as a side view of the part on the plate, filling from the bottom in the colours of the filament it is using. The same mark reads at 40 px in a list and at 200 px on a printer page. It is the one expressive element. Everything else stays quiet.
+Each printer is a panel with a stage. On the stage, the job stands on its plate in three dimensions and grows layer by layer in the colours of its filament. The layers still to print are a dashed outline. This is the one expressive element, so everything around it stays plain. The drawing shows progress. It is not the real shape of the part, and its text equivalent says only the progress.
+
+## Frame
+
+- Wide: navigation at the left, content at the right. Phone: the product name and navigation in one row at the top that scrolls sideways.
+- Navigation lists only pages that exist. Today those are Fleet and Printers.
+- The heading says what needs doing, such as "Kobra X needs filament". One plain sentence under it covers the rest.
+- Panels form a grid that fits one to four across. Those that need a person come first, then by finish time.
 
 ## Colour
 
-The page is the grey of a powder-coated machine. The accent is the blue of painter's tape, which people stuck to print beds for years. Filament colours are the real ones and are the only other saturated colour on the page.
-
 | Name | Light | Dark | Use |
 | --- | --- | --- | --- |
-| enclosure | `#DDE2E3` | `#2B3437` | page |
-| panel | `#F3F5F5` | `#364145` | printer surface |
-| graphite | `#1D292D` | `#EDF1F1` | text |
-| dust | `#55656A` | `#A9B7BB` | secondary text |
-| tape | `#1763A6` | `#7DBBEE` | actions, focus, links |
-| stop | `#B3261E` | `#FF9A8F` | failed, offline |
+| page | `#F6F7F8` | `#15171A` | behind everything |
+| surface | `#FFFFFF` | `#1F2226` | panels, navigation, dialogs |
+| ink | `#14171A` | `#F1F3F5` | text |
+| quiet | `#58616A` | `#A9B1BA` | secondary text |
+| action | `#2456E6` | `#8FB0FF` | primary action, progress, selection |
+| attention | `#B4461B` | `#FF9D73` | paused, failed, offline, plate to clear |
 
-A paused printer or a full plate uses a solid tape-blue label with words. Red means something broke and nothing else. Status is always written in words, never by colour alone. Light and dark follow the system setting.
+The stage takes a soft tint from the job's main filament colour, light in the light theme and deep in the dark one. Black, white and grey filament get a neutral tint. An idle printer has a neutral stage and an empty plate. Colour never carries the status alone. Words always do.
 
-## Type
+## Type and shape
 
-Archivo, one variable family, self-hosted. Printer names use its expanded width at weight 650. Running text uses the normal width. Times and temperatures use tabular figures in the same face, not a monospace one. Sizes: 14, 16, 20, 28.
+Geist, one variable family, self-hosted. Heading 28, panel name 20, body 15, small 13. Weights 400, 500 and 650. Times and counts use tabular figures.
 
-## Layout
+Corners follow size: dialogs and panels 20 px, buttons and fields 10 px, status labels fully round. No borders around panels and no shadows. The surface colour separates them from the page.
 
-One sentence at the top says what is going on, for example "Kobra X is paused. Next printer free at 14:20." There are no stat tiles.
+## Filament
 
-Printers follow, those that need a person first, then by finish time. Every printer gets a full-width bay, not a card in a grid. A bay that needs a person is taller and carries the instruction in plain words. A bay that is fine stays compact.
+A spool is a small ring that fills with what remains, with the percentage beside it. An unknown amount is a full ring and no figure. Spools are grouped by the unit that holds them, such as the spool holder, an ACE or an AMS. Each group is named and each spool has its slot number, so a person can walk to the right one. An empty slot keeps its place. Which nozzle or toolhead a slot feeds belongs on the printer's own details, not on every panel. Light filament on a light surface and dark on dark keep a visible edge.
 
-```
-wide   [layers]  U1                 Cable clip x24            Free at 14:20   [spool][spool][spool][spool]
-                 Snapmaker U1       Layer 112 of 240          1 h 12 min left   T1     T2     T3     T4
+## Managing printers
 
-phone  U1                       14:20
-       [layers]  Cable clip x24
-                 Layer 112 of 240, 1 h 12 min left
-                 (o)(o)(o)(o)
-```
-
-Text is left aligned. Times share one right edge, so finish times compare down the page.
-
-Filament is drawn as a spool seen from the side: a ring whose thickness is what remains, in its real colour. An unknown amount is drawn as a full ring with no figure. An empty slot is an outline. A light filament on a light panel still needs a visible edge.
-
-Slots are grouped by what feeds them, because the three machines differ. The X2D has two nozzles fed by an AMS. The U1 has four toolheads with one spool each. The Kobra X has one nozzle fed by an ACE. Do not flatten them into one strip.
+Add printer asks for brand, then model, then only the fields that model needs, then offers to check the connection. The check shows what the printer answered, or what to fix. Adding is allowed after a failed check, because the printer may be switched off. Removing asks first and names the printer. Saved access codes are never shown.
 
 ## Not allowed
 
-- Gradients, glows, glass, drop shadows, tinted near-black
-- A grid of identical rounded cards, stat tiles, pill badges on everything
-- Emoji or decorative icons
-- All-caps labels, letter-spaced eyebrows, meta text joined with middle dots or dashes, arrows on buttons
-- Monospace for numbers
-- Entrance animations. The only motion is a layer being added, and it respects reduced motion
+- Gradients, glows, glass, drop shadows
+- Decorative icons, emoji, stat tiles
+- All-caps labels, meta text joined with middle dots or dashes, arrows on buttons
+- Buttons that do nothing yet
+- Entrance animations. The motion is a layer being added and a dialog opening, and both respect reduced motion
 - Marketing words. Copy is plain, sentence case, and says what to do
 
 ## Floor
 
-Body text meets 4.5:1 contrast in both themes. Touch targets are at least 44 px. Focus is visible. No horizontal scroll at 360 px. A lost connection to the server says so and keeps the last known state with its age.
+Text meets 4.5:1 contrast in both themes. Touch targets are at least 44 px. Focus is visible and returns to where it was when a dialog closes. No horizontal scroll at 360 px. A lost connection to the server says so and keeps the last known state with its age.

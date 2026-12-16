@@ -1,96 +1,77 @@
 import type { Filament, PrinterReport } from "@layeryard/core";
-import { edgeOf, grooveOf } from "./color.ts";
-import { type SpoolGroup, slotSentence, slotText, spoolBlocks } from "./spools.ts";
+import { amountText, spoolGroups } from "./spools.ts";
 
-export function Spools({ report }: { report: PrinterReport }) {
+export function Spools({ report, materials = false }: { report: PrinterReport; materials?: boolean }) {
+  const groups = spoolGroups(report);
+  if (groups.length === 0) return null;
   return (
-    <div className="spools">
-      {spoolBlocks(report).map((block) => (
-        <div className="spool-block" key={block.id}>
-          <div className="spool-groups">
-            {block.groups.map((group) => (
-              <Group key={group.id} group={group} />
-            ))}
+    <div className="spool-groups">
+      {groups.map(({ id, label, loaded, spools }) => (
+        <div key={id}>
+          <div className="spool-unit">
+            <p>{label}</p>
+            {loaded && <p aria-hidden="true">{loaded}</p>}
           </div>
-          {block.caption && <p className="spool-caption">{block.caption}</p>}
+          <ul className="spools">
+            {spools.map(({ id, label, filament, marked, sentence }) => (
+              <li key={id}>
+                <Ring filament={filament} />
+                <div className="spool-text" aria-hidden="true">
+                  <p className={marked ? "spool-slot spool-marked" : "spool-slot"}>{label}</p>
+                  {(filament || !materials) && <p>{amountText(filament)}</p>}
+                </div>
+                {materials && (
+                  <p className="spool-material" aria-hidden="true">
+                    {filament?.material ?? amountText(filament)}
+                  </p>
+                )}
+                <span className="unseen">{sentence}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
     </div>
   );
 }
 
-function Group({ group: { feeds, slots } }: { group: SpoolGroup }) {
+/** How far the darker or lighter outline shows past each end, in percent of the way round. */
+const EDGE = 1.6;
+const BAND = { cx: 11, cy: 11, r: 7, pathLength: 100 };
+
+/** Fills clockwise from the top with what remains. Several colours in one filament share the filled part. */
+function Ring({ filament }: { filament: Filament | null }) {
+  const left = filament ? (filament.remainingPct ?? 100) : 0;
+  const colors = filament?.colors ?? [];
+  const share = left / Math.max(1, colors.length);
+  const edged = Math.min(100, left + 2 * EDGE);
   return (
-    <div className="spool-group" style={{ "--slots": slots.length }}>
-      <ul>
-        {slots.map(({ slot, label }) => (
-          <li key={slot.id}>
-            <Spool filament={slot.filament} />
-            <span className="spool-label">{label}</span>
-            <span className="spool-text" aria-hidden="true">
-              <SlotText {...slotText(slot)} />
-            </span>
-            <span className="unseen">{slotSentence(slot)}</span>
-          </li>
+    <svg className="ring" viewBox="0 0 22 22" width="20" height="20" aria-hidden="true">
+      {filament ? (
+        <circle {...BAND} className="ring-rest" strokeWidth="8" />
+      ) : (
+        <circle {...BAND} r={10} className="ring-empty" strokeDasharray="5 5" />
+      )}
+      {left > 0 && (
+        <circle
+          {...BAND}
+          strokeWidth="8"
+          stroke={`color-mix(in oklab, ${colors[0]} 58%, var(--ink))`}
+          strokeDasharray={`${edged} ${100 - edged}`}
+          strokeDashoffset={EDGE}
+        />
+      )}
+      {left > 0 &&
+        colors.map((color, index) => (
+          <circle
+            key={index}
+            {...BAND}
+            strokeWidth="6.4"
+            stroke={color}
+            strokeDasharray={`${share} 200`}
+            strokeDashoffset={-share * index}
+          />
         ))}
-      </ul>
-      {feeds && (
-        <>
-          <div className="spool-bracket" aria-hidden="true" />
-          <p className="spool-caption">{feeds}</p>
-        </>
-      )}
-    </div>
-  );
-}
-
-function SlotText({ material, amount }: ReturnType<typeof slotText>) {
-  return (
-    <>
-      <span>{material}</span> {amount && <span>{amount}</span>}
-    </>
-  );
-}
-
-const SIZE = 36;
-const FLANGE = 17.5;
-const HUB = 5;
-const FULL = FLANGE - 2 - HUB;
-const WINDING = 3;
-
-/** A spool from the side. The band of filament is as thick as what remains, out from the hub. */
-function Spool({ filament }: { filament: Filament | null }) {
-  const thickness = filament ? Math.max(1, (FULL * (filament.remainingPct ?? 100)) / 100) : 0;
-  const middle = HUB + thickness / 2;
-  const solid = filament?.colors[0] ?? "#808080";
-  const windings = Array.from({ length: Math.ceil(thickness / WINDING) - 1 }, (_, nth) => HUB + (nth + 1) * WINDING);
-  const centre = { cx: SIZE / 2, cy: SIZE / 2 };
-  return (
-    <svg className="spool" viewBox={`0 0 ${SIZE} ${SIZE}`} width={SIZE} height={SIZE} aria-hidden="true">
-      <circle {...centre} r={FLANGE} className="spool-flange" />
-      {filament && (
-        <>
-          {filament.colors.map((color, index) => (
-            <circle
-              // Colours can repeat within one filament.
-              key={`${index}${color}`}
-              {...centre}
-              r={middle}
-              fill="none"
-              stroke={color}
-              strokeWidth={thickness}
-              pathLength={filament.colors.length}
-              strokeDasharray={filament.colors.length > 1 ? `1 ${filament.colors.length - 1}` : undefined}
-              strokeDashoffset={-index}
-            />
-          ))}
-          {filament.colors.length === 1 && windings.map((r) => (
-            <circle key={r} {...centre} r={r} fill="none" stroke={grooveOf(solid)} strokeWidth={0.75} />
-          ))}
-          <circle {...centre} r={HUB + thickness} fill="none" stroke={edgeOf(solid)} strokeWidth={1.25} />
-          <circle {...centre} r={HUB} fill="none" stroke={edgeOf(solid)} strokeWidth={1.25} />
-        </>
-      )}
     </svg>
   );
 }

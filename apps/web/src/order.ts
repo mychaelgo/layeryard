@@ -39,7 +39,7 @@ function sortKey(printer: Printer): [need: number, free: number, hasReport: numb
   }
 }
 
-/** Printers that need a person first, then by when they are free. The id settles ties so bays hold still. */
+/** Printers that need a person first, then by when they are free. The id settles ties so panels hold still. */
 export function inOrderOfNeed(printers: readonly Printer[]): Printer[] {
   return printers
     .map((printer) => ({ printer, key: sortKey(printer) }))
