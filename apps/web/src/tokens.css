@@ -1,0 +1,27 @@
+:root {
+  color-scheme: light dark;
+  --enclosure: #dde2e3;
+  --panel: #f3f5f5;
+  --graphite: #1d292d;
+  --dust: #55656a;
+  --tape: #1763a6;
+  --stop: #b3261e;
+  --on-label: #f3f5f5;
+
+  --small: 0.875rem;
+  --body: 1rem;
+  --large: 1.25rem;
+  --title: 1.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --enclosure: #2b3437;
+    --panel: #364145;
+    --graphite: #edf1f1;
+    --dust: #a9b7bb;
+    --tape: #7dbbee;
+    --stop: #ff9a8f;
+    --on-label: #2b3437;
+  }
+}
