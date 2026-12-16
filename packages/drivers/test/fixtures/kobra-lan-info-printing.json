@@ -1,0 +1,28 @@
+{
+  "type": "info",
+  "action": "query",
+  "msgid": "00000000-0000-0000-0000-000000000001",
+  "timestamp": 1765872000000,
+  "state": "done",
+  "code": 200,
+  "msg": "",
+  "data": {
+    "printerName": "Workshop Kobra",
+    "model": "Anycubic Kobra X",
+    "version": "2.0.0-test",
+    "state": "busy",
+    "temp": { "curr_nozzle_temp": 214, "target_nozzle_temp": 215, "curr_hotbed_temp": 60, "target_hotbed_temp": 60 },
+    "fan_speed_pct": 80,
+    "features": { "unknown_feature": 1 },
+    "project": {
+      "state": "printing",
+      "filename": "Shop sign.gcode",
+      "progress": 37,
+      "print_time": 41,
+      "remain_time": 69,
+      "curr_layer": 55,
+      "total_layers": 150,
+      "taskid": "700"
+    }
+  }
+}
