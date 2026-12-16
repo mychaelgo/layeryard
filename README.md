@@ -17,9 +17,19 @@ A self-hosted print farm manager for workshops that run more than one brand of 3
 3. Slicing on the server with presets for each printer and material.
 4. Orders and cost per part.
 
-## Develop
+## Try it with simulated printers
 
 You need Node.js 24 or newer.
+
+```sh
+npm ci
+npm run build
+node apps/server/src/main.ts
+```
+
+Open http://127.0.0.1:4170. Without a `layeryard.config.json`, LayerYard runs the example fleet of three simulated printers. It answers only this computer, because there is no login yet.
+
+## Develop
 
 ```sh
 npm ci
