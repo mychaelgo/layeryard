@@ -2,6 +2,11 @@
 
 A self-hosted print farm manager for workshops that run more than one brand of 3D printer.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fleet-dark.png">
+  <img src="docs/images/fleet-light.png" alt="The fleet screen with three example printers. Kobra X is paused because filament ran out in slot 2. U1 and X2D are printing.">
+</picture>
+
 **Status: early development.** LayerYard cannot manage a real printer yet. The table below lists only what has been tried on real hardware.
 
 | Printer | Connection | Tested on a real printer |
@@ -9,6 +14,15 @@ A self-hosted print farm manager for workshops that run more than one brand of 3
 | Snapmaker U1 | Moonraker over the local network | Not yet |
 | Bambu Lab X2D | Local network | Not yet |
 | Anycubic Kobra X | Local network | Not yet |
+
+<details>
+<summary>The same screen on a phone</summary>
+
+<img src="docs/images/fleet-phone.png" width="390" alt="The fleet screen at phone width">
+
+</details>
+
+The screenshots show example data.
 
 ## Planned
 
