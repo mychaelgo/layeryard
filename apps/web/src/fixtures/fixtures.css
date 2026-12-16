@@ -1,32 +1,29 @@
-.fixtures nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  padding: 12px 16px;
-}
-
-.fixtures nav a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--tape);
+.fixtures {
+  padding: 28px 32px;
 }
 
 .fixtures h3 {
-  padding: 28px 16px 8px;
-  color: var(--dust);
-  font-size: var(--small);
+  margin: 28px 0 12px;
+  color: var(--quiet);
+  font-size: var(--body);
   font-weight: 400;
 }
 
-.fixture-drawings {
-  padding: 16px;
-  background: var(--panel);
+.fixture-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 12px 0;
+}
+
+.fixture-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--action);
 }
 
 .fixture-drawings > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
 }
