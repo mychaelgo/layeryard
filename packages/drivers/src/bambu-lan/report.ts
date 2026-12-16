@@ -160,12 +160,17 @@ const amsSlot = (unit: number, tray: number): SlotId => {
 const externalLeft = SlotId.parse("ext-left");
 const externalRight = SlotId.parse("ext-right");
 
-/** `snow` and `mapping` carry the unit in the high byte and the tray in the low one. 0xFFFF and above is nothing. */
+/**
+ * `snow` and `mapping` carry the unit in the high byte and the tray in the low one. Tray 255 is nothing: an X2D with
+ * both nozzles empty sends 0xFEFF for the left one and 0xFFFF for the right one.
+ */
 function slotOfWire(value: number | null): SlotId | null {
   if (value === null || value < 0 || value >= 0xffff) return null;
   const unit = value >> 8;
   const tray = value & 0xff;
-  if (unit === 254 || unit === 255) return tray === 255 ? externalRight : externalLeft;
+  if (tray === 255) return null;
+  if (unit === 254) return externalLeft;
+  if (unit === 255) return externalRight;
   return tray < 4 && (unit < 26 || (unit >= 128 && unit <= 135)) ? amsSlot(unit, tray) : null;
 }
 

@@ -135,6 +135,16 @@ describe("partial updates", () => {
   });
 });
 
+test("each nozzle names the spool it holds, or none", () => {
+  const loaded = (right: number, left: number) =>
+    report({ device: { extruder: { info: [{ id: 0, snow: right }, { id: 1, snow: left }] } } }).tools.map((tool) => [
+      tool.id,
+      tool.loadedSlot,
+    ]);
+  expect(loaded(0xffff, 0xfeff)).toEqual([["left", null], ["right", null]]);
+  expect(loaded(0xff00, 0xfe00)).toEqual([["left", "ext-left"], ["right", "ext-right"]]);
+});
+
 test("a unit with no fixed nozzle can feed both", () => {
   expect(report({ ams: { ams: [{ id: "0", info: "10E03" }] } }).feeders[0]?.slots[0]?.reaches).toEqual(["left", "right"]);
 });
