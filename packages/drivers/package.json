@@ -1,1 +1,1 @@
-{"name":"@layeryard/drivers","private":true,"version":"0.0.0","license":"AGPL-3.0-only","type":"module","exports":"./src/index.ts","dependencies":{"@layeryard/core":"^0.0.0","mqtt":"^5.17.0","ws":"^8.23.2","zod":"^4.6.7"},"devDependencies":{"@types/ws":"^8.18.2"}}
+{"name":"@layeryard/drivers","private":true,"version":"0.0.0","license":"AGPL-3.0-only","type":"module","exports":"./src/index.ts","dependencies":{"@layeryard/core":"^0.0.0","mqtt":"^5.17.0","ws":"^8.23.2","zod":"^4.6.7"},"devDependencies":{"@types/ws":"^8.18.2","mqtt-packet":"^9.0.2"}}

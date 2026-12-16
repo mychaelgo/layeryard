@@ -43,6 +43,26 @@ node apps/server/src/main.ts
 
 Open http://127.0.0.1:4170. Without a `layeryard.config.json`, LayerYard runs the example fleet of three simulated printers. It answers only this computer, because there is no login yet.
 
+## Check the connection to your printers
+
+Copy `layeryard.config.example.json` to `layeryard.config.json` and replace the examples with your printers:
+
+```json
+{
+  "printers": [
+    { "id": "u1", "name": "U1", "driver": "moonraker", "model": "Snapmaker U1", "host": "192.0.2.10" },
+    { "id": "x2d", "name": "X2D", "driver": "bambu-lan", "model": "Bambu Lab X2D", "host": "192.0.2.11", "serial": "YOUR-SERIAL", "accessCode": "YOUR-CODE" },
+    { "id": "kobra-x", "name": "Kobra X", "driver": "kobra-lan", "model": "Anycubic Kobra X", "host": "192.0.2.12" }
+  ]
+}
+```
+
+Then run `npm run probe`, or `npm run probe -- u1` for one printer. It only reads: it never moves, heats, starts or stops anything.
+
+- **Snapmaker U1:** no setting to change on a home network.
+- **Bambu Lab X2D:** try it before changing any setting. Reading should not need Developer Mode. If the connection fails, the printer may need LAN-only mode.
+- **Anycubic Kobra X:** needs LAN mode, which disconnects it from the Anycubic cloud and unbinds it from your account. It accepts one program at a time, so close Anycubic Slicer Next and stop the LayerYard server first.
+
 ## Develop
 
 ```sh

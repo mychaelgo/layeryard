@@ -1,0 +1,24 @@
+{
+  "type": "multiColorBox",
+  "action": "getInfo",
+  "msgid": "00000000-0000-0000-0000-000000000002",
+  "timestamp": 1765872000000,
+  "state": "success",
+  "code": 200,
+  "data": {
+    "multi_color_box": [
+      {
+        "id": 0,
+        "loaded_slot": 1,
+        "feed_status": { "current_status": -1, "slot_index": -1 },
+        "drying_status": { "status": 0, "humidity": 31 },
+        "slots": [
+          { "index": 0, "status": 5, "type": "PLA", "color": [200, 16, 46], "weight": 12, "edit_status": 0 },
+          { "index": 1, "status": 5, "type": "PLA", "color": [243, 233, 210], "color_group": [[243, 233, 210, 50], [27, 42, 74, 50]], "weight": 67 },
+          { "index": 2, "status": 4, "type": "PLA", "color": [27, 42, 74], "weight": 80 },
+          { "index": 3, "status": 5, "type": "PETG", "color": [245, 196, 0] }
+        ]
+      }
+    ]
+  }
+}

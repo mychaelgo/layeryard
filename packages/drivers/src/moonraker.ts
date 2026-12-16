@@ -1,9 +1,12 @@
 import type { ConfigFor } from "@layeryard/core";
 import type { Watch } from "./driver.ts";
+import { type Backoff, defaultBackoff, keepConnected } from "./shared/reconnect.ts";
+import { type Timing, moonrakerSession } from "./moonraker/session.ts";
 
-export const watchMoonraker: Watch<ConfigFor<"moonraker">> = async ({ emit }) => {
-  emit({
-    kind: "connection",
-    connection: { kind: "offline", since: new Date().toISOString(), reason: "The moonraker driver is not written yet" },
-  });
-};
+/** Tests pass short delays. */
+export const moonrakerWatcher =
+  (timing: Timing, backoff: Backoff): Watch<ConfigFor<"moonraker">> =>
+  ({ config, signal, emit }) =>
+    keepConnected({ host: config.host, signal, emit, backoff, session: moonrakerSession(config, timing, emit) });
+
+export const watchMoonraker = moonrakerWatcher({ answerMs: 10_000, pingMs: 15_000, reportEveryMs: 1_000 }, defaultBackoff);

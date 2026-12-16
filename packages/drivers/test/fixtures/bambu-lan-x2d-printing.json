@@ -1,0 +1,104 @@
+{
+  "print": {
+    "command": "push_status",
+    "msg": 0,
+    "sequence_id": "2021",
+    "gcode_state": "RUNNING",
+    "stg_cur": 0,
+    "gcode_file": "/data/Metadata/plate_1.gcode",
+    "subtask_name": "Camera bracket",
+    "mc_percent": 63,
+    "mc_remaining_time": 48,
+    "layer_num": 114,
+    "total_layer_num": 180,
+    "print_error": 0,
+    "hms": [],
+    "mapping": [1, 65535, 32768],
+    "bed_temper": 70.03125,
+    "bed_target_temper": 70,
+    "nozzle_temper": 31,
+    "nozzle_target_temper": 0,
+    "chamber_temper": 2949165,
+    "fun": "3EC1AFFF9CFF",
+    "device": {
+      "type": 1,
+      "extruder": {
+        "state": 2,
+        "info": [
+          { "id": 0, "temp": 31, "snow": 32768, "info": 10, "hnow": 0 },
+          { "id": 1, "temp": 16056565, "snow": 1, "info": 10, "hnow": 1 }
+        ]
+      },
+      "nozzle": {
+        "info": [
+          { "id": 0, "diameter": 0.4, "type": "HS" },
+          { "id": 1, "diameter": 0.6, "type": "HH" }
+        ]
+      },
+      "ctc": { "info": { "temp": 2949165, "target": 45 } }
+    },
+    "ams": {
+      "ams_exist_bits": "11",
+      "tray_exist_bits": "1000b",
+      "power_on_flag": true,
+      "tray_now": "1",
+      "ams": [
+        {
+          "id": "0",
+          "info": "10103",
+          "humidity": "4",
+          "humidity_raw": "24",
+          "temp": "31.5",
+          "tray": [
+            {
+              "id": "0",
+              "state": 11,
+              "tray_type": "PLA",
+              "tray_sub_brands": "PLA Silk+",
+              "tray_color": "E05A7AFF",
+              "cols": ["E05A7AFF", "F2A65AFF"],
+              "remain": 41,
+              "tag_uid": "A1B2C3D4E5F60708",
+              "tray_uuid": "0123456789ABCDEF0123456789ABCDEF"
+            },
+            {
+              "id": "1",
+              "state": 11,
+              "tray_type": "PETG",
+              "tray_sub_brands": "",
+              "tray_color": "1C1D1FFF",
+              "cols": ["1C1D1FFF"],
+              "remain": 100,
+              "tag_uid": "0000000000000000",
+              "tray_uuid": "00000000000000000000000000000000"
+            },
+            { "id": "2", "state": 9 },
+            { "id": "3", "state": 11, "tray_type": "", "tray_color": "", "remain": -1 }
+          ]
+        },
+        {
+          "id": "128",
+          "info": "2004",
+          "humidity": "5",
+          "humidity_raw": "18",
+          "tray": [
+            {
+              "id": "0",
+              "state": 9,
+              "tray_type": "PA-CF",
+              "tray_sub_brands": "PAHT-CF",
+              "tray_color": "000000FF",
+              "remain": 77,
+              "tag_uid": "00A0B0C0D0E0F000",
+              "tray_uuid": "FEDCBA9876543210FEDCBA9876543210"
+            }
+          ]
+        }
+      ]
+    },
+    "vir_slot": [
+      { "id": "254", "tray_type": "TPU", "tray_color": "FF6A13FF", "remain": 0 },
+      { "id": "255", "tray_type": "", "tray_color": "00000000", "remain": 0 }
+    ]
+  }
+}

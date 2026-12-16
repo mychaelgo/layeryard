@@ -1,0 +1,39 @@
+{
+  "webhooks": { "state": "ready", "state_message": "Printer is ready" },
+  "print_stats": {
+    "filename": "farm/Cable clip x24.gcode",
+    "total_duration": 4000.5,
+    "print_duration": 3600.0,
+    "filament_used": 5120.2,
+    "state": "printing",
+    "exception": {},
+    "message": "",
+    "info": { "total_layer": 240, "current_layer": 112 }
+  },
+  "virtual_sdcard": { "progress": 0.42, "is_active": true, "file_position": 1200 },
+  "display_status": { "progress": 0.4, "message": null },
+  "toolhead": { "extruder": "extruder1", "position": [1, 2, 3, 4] },
+  "extruder": { "temperature": 220.14, "target": 220.0, "nozzle_diameter": 0.4, "power": 0.5 },
+  "extruder1": { "temperature": 219.8, "target": 220.0, "nozzle_diameter": 0.4, "power": 0.5 },
+  "extruder2": { "temperature": 151.2, "target": 150.0, "nozzle_diameter": 0.6, "power": 0.1 },
+  "extruder3": { "temperature": 31.0, "target": 0.0, "nozzle_diameter": 0.4, "power": 0.0 },
+  "heater_bed": { "temperature": 60.02, "target": 60.0, "power": 0.2 },
+  "temperature_sensor cavity": { "temperature": 38.0, "measured_min_temp": 20.0, "measured_max_temp": 41.0 },
+  "machine_state_manager": { "main_state": 1, "action_code": 0, "maintenance_mode": false },
+  "print_task_config": {
+    "filament_vendor": ["Snapmaker", "Generic", "NONE", "NONE"],
+    "filament_type": ["PLA", "PETG", "NONE", "PLA"],
+    "filament_sub_type": ["SnapSpeed", "NONE", "NONE", "NONE"],
+    "filament_color_rgba": ["F26B21FF", "23262BFF", "FFFFFFFF", "FFFFFFFF"],
+    "filament_color_multi": [
+      { "nums": 2, "alpha": 255, "mode": 1, "colors": ["F26B21", "D9B23C", "000000", "000000", "000000"] },
+      { "nums": 1, "alpha": 255, "mode": 0, "colors": ["23262B"] },
+      { "nums": 1, "alpha": 255, "mode": 0, "colors": ["FFFFFF"] },
+      { "nums": 1, "alpha": 255, "mode": 0, "colors": ["FFFFFF"] }
+    ],
+    "filament_exist": [true, true, true, false],
+    "extruders_used": [true, true, false, false],
+    "auto_bed_leveling": false
+  },
+  "gcode_move": { "speed_factor": 1.0 }
+}
