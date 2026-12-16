@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+# Holds printer addresses, access codes and serials. Never commit it.
+layeryard.config.json
+.env
+.env.*
+captures/
+data/

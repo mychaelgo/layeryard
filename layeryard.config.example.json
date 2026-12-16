@@ -1,0 +1,7 @@
+{
+  "printers": [
+    { "id": "x2d", "name": "X2D", "driver": "simulated", "model": "x2d" },
+    { "id": "u1", "name": "U1", "driver": "simulated", "model": "u1" },
+    { "id": "kobra-x", "name": "Kobra X", "driver": "simulated", "model": "kobra-x" }
+  ]
+}

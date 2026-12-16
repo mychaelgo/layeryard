@@ -1,0 +1,1 @@
+{"name":"@layeryard/server","private":true,"version":"0.0.0","license":"AGPL-3.0-only","type":"module","dependencies":{"@fastify/static":"^11.0.0","@fastify/websocket":"^11.3.8","@layeryard/core":"^0.0.0","@layeryard/drivers":"^0.0.0","fastify":"^5.12.9"}}

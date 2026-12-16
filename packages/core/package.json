@@ -1,0 +1,1 @@
+{"name":"@layeryard/core","private":true,"version":"0.0.0","license":"AGPL-3.0-only","type":"module","exports":"./src/index.ts","dependencies":{"zod":"^4.6.7"}}
