@@ -52,7 +52,7 @@ export async function keepConnected(args: {
 
   if (!signal.aborted) emit({ kind: "connection", connection: { kind: "connecting" } });
   if (!isBareHost(host)) {
-    offline("The host in the config must be only an address, such as 192.168.1.20, without http:// or a port.");
+    offline("The printer address must be only an address, such as 192.168.1.20, without http:// or a port.");
     while (!signal.aborted) await pause(backoff.later.maxMs, signal);
   }
   while (!signal.aborted) {
@@ -80,12 +80,12 @@ async function pause(ms: number, signal: AbortSignal): Promise<void> {
 
 /** For a printer that talks to LayerYard but leaves out something every report needs. */
 export const incomplete = (missing: string[]): Ended => ({
-  reason: `The printer is connected and the config is right, but it does not send ${missing.join(" or ")} in a way LayerYard can read. The driver needs a fix for this model or firmware.`,
+  reason: `The printer is connected and its settings are right, but it does not send ${missing.join(" or ")} in a way LayerYard can read. The driver needs a fix for this model or firmware.`,
   retry: "later",
 });
 
 export const unreadable: Ended = {
-  reason: "LayerYard stumbled over a message from the printer. The config is right. The driver needs a fix.",
+  reason: "LayerYard stumbled over a message from the printer. Its settings are right. The driver needs a fix.",
   retry: "later",
 };
 
@@ -124,7 +124,7 @@ export function reportEmitter(emit: (event: DriverEvent) => void, everyMs: numbe
 export function networkReason(error: unknown, target: { host: string; port: number; portHint: string }): string {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "ENOTFOUND" || code === "EAI_AGAIN") {
-    return `The address ${target.host} was not found. Check the host in the config for a typing mistake.`;
+    return `The address ${target.host} was not found. Check it for a typing mistake.`;
   }
   if (code === "ECONNREFUSED") {
     return `${target.host} is there but refused port ${target.port}. ${target.portHint}`;

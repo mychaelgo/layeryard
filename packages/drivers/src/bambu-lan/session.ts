@@ -38,7 +38,7 @@ export const bambuSession =
             heard
               ? incomplete(missingFrom(state))
               : {
-                  reason: `${host} accepted the access code but sent no status. Check the serial number in the config against the one on the printer's screen.`,
+                  reason: `${host} accepted the access code but sent no status. Check the serial number against the one on the printer's screen.`,
                   retry: "later",
                 },
           ),
@@ -87,7 +87,7 @@ function explain(error: { code?: unknown }, { host, port }: { host: string; port
   if (error.code === 4 || error.code === 5) {
     return {
       reason:
-        "The printer refused the access code. Read it again from the printer's screen, because it changes whenever LAN Only or Developer Mode is switched, and put it in accessCode in the config.",
+        "The printer refused the access code. Read it again from the printer's screen, because it changes whenever LAN Only or Developer Mode is switched.",
       retry: "later",
     };
   }

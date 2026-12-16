@@ -1,6 +1,7 @@
-import { AsyncLocalStorage } from "node:async_hooks";
+import { isDeepStrictEqual } from "node:util";
 import type { ConfigFor, FleetMessage, Printer, PrinterConfig, PrinterId } from "@layeryard/core";
-import { type DriverEvent, watchPrinter } from "@layeryard/drivers";
+import type { DriverEvent } from "@layeryard/drivers";
+import type { Watches, Watching } from "./watches.ts";
 
 const simulatedModels: Record<ConfigFor<"simulated">["model"], string> = {
   x2d: "Bambu Lab X2D",
@@ -8,43 +9,27 @@ const simulatedModels: Record<ConfigFor<"simulated">["model"], string> = {
   "kobra-x": "Anycubic Kobra X",
 };
 
-type Crash = (error: unknown) => void;
+export const modelName = (config: PrinterConfig): string =>
+  config.driver === "simulated" ? simulatedModels[config.model] : config.model;
 
-const runningDriver = new AsyncLocalStorage<Crash | undefined>();
+type Member = { config: PrinterConfig; printer: Printer; watching: Watching };
 
-/** Hands an error thrown inside a driver's own callback to that driver. Returns false when no driver threw it. */
-export function blameDriver(error: unknown): boolean {
-  const crash = runningDriver.getStore();
-  crash?.(error);
-  return crash !== undefined;
-}
-
+/** The live state of every printer that should be watched. */
 export class Fleet {
-  readonly #configs: PrinterConfig[];
-  readonly #watch: typeof watchPrinter;
-  readonly #printers: Map<PrinterId, Printer>;
+  readonly #watches: Watches;
   readonly #listeners = new Set<() => void>();
+  #members = new Map<PrinterId, Member>();
 
-  constructor(configs: PrinterConfig[], watch = watchPrinter) {
-    this.#configs = configs;
-    this.#watch = watch;
-    this.#printers = new Map(
-      configs.map((config) => [
-        config.id,
-        {
-          id: config.id,
-          name: config.name,
-          model: config.driver === "simulated" ? simulatedModels[config.model] : config.model,
-          connection: { kind: "connecting" },
-          report: null,
-          reportedAt: null,
-        },
-      ]),
-    );
+  constructor(watches: Watches) {
+    this.#watches = watches;
   }
 
   snapshot(): FleetMessage {
-    return { kind: "fleet", printers: [...this.#printers.values()] };
+    return { kind: "fleet", printers: [...this.#members.values()].map((member) => member.printer) };
+  }
+
+  printer(id: PrinterId): Printer | null {
+    return this.#members.get(id)?.printer ?? null;
   }
 
   onChange(listener: () => void): () => void {
@@ -52,44 +37,62 @@ export class Fleet {
     return () => this.#listeners.delete(listener);
   }
 
-  /** Watches every printer until `signal` aborts. Resolves once every driver has stopped. */
-  async run(signal: AbortSignal): Promise<void> {
-    await Promise.all(this.#configs.map((config) => this.#runDriver(config, signal)));
+  /**
+   * Watches exactly these printers, in this order. One whose connection settings are the same stays connected, under
+   * its new name if that changed. Every other watch is stopped or started.
+   */
+  sync(configs: PrinterConfig[]): void {
+    const staying = this.#members;
+    const wanted = new Map(configs.map((config) => [config.id, config]));
+    for (const [id, member] of staying) {
+      const config = wanted.get(id);
+      if (config && sameConnection(member.config, config)) continue;
+      member.watching.stop();
+      staying.delete(id);
+    }
+    this.#members = new Map(
+      configs.map((config) => {
+        const member = staying.get(config.id);
+        if (!member) return [config.id, this.#start(config)];
+        return [config.id, { ...member, config, printer: { ...member.printer, name: config.name } }];
+      }),
+    );
+    this.#notify();
   }
 
-  async #runDriver(config: PrinterConfig, signal: AbortSignal): Promise<void> {
-    const crashed = new AbortController();
-    const driverSignal = AbortSignal.any([signal, crashed.signal]);
-    const crash: Crash = (error) => {
-      if (driverSignal.aborted) return;
-      console.error(`The ${config.driver} driver for ${config.name} crashed.`, error instanceof Error ? error.stack : error);
-      this.#apply(config.id, offline(`The ${config.driver} driver crashed. Restart LayerYard to try again`));
-      crashed.abort();
+  #start(config: PrinterConfig): Member {
+    return {
+      config,
+      printer: {
+        id: config.id,
+        name: config.name,
+        model: modelName(config),
+        connection: { kind: "connecting" },
+        report: null,
+        reportedAt: null,
+      },
+      watching: this.#watches.open(config, (event) => this.#apply(config.id, event)),
     };
-    const emit = (event: DriverEvent) => {
-      // Leaves the driver's context, so an error in a listener is not blamed on the driver.
-      if (!driverSignal.aborted) runningDriver.run(undefined, () => this.#apply(config.id, event));
-    };
-    try {
-      await runningDriver.run(crash, async () => this.#watch({ config, signal: driverSignal, emit }));
-    } catch (error) {
-      crash(error);
-    }
   }
 
   #apply(id: PrinterId, event: DriverEvent): void {
-    const printer = this.#printers.get(id);
-    if (!printer) return;
-    this.#printers.set(
-      id,
-      event.kind === "connection"
-        ? { ...printer, connection: event.connection }
-        : { ...printer, report: event.report, reportedAt: new Date().toISOString() },
-    );
+    const member = this.#members.get(id);
+    if (!member) return;
+    const { printer } = member;
+    this.#members.set(id, {
+      ...member,
+      printer:
+        event.kind === "connection"
+          ? { ...printer, connection: event.connection }
+          : { ...printer, report: event.report, reportedAt: new Date().toISOString() },
+    });
+    this.#notify();
+  }
+
+  #notify(): void {
     for (const listener of this.#listeners) listener();
   }
 }
 
-function offline(reason: string): DriverEvent {
-  return { kind: "connection", connection: { kind: "offline", since: new Date().toISOString(), reason } };
-}
+const sameConnection = (a: PrinterConfig, b: PrinterConfig): boolean =>
+  isDeepStrictEqual({ ...a, name: null }, { ...b, name: null });

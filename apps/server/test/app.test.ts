@@ -6,9 +6,12 @@ import { join } from "node:path";
 import { FleetMessage, PrinterConfig } from "@layeryard/core";
 import type { DriverEvent } from "@layeryard/drivers";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { buildApp } from "../src/app.ts";
+import { ConfigFile } from "../src/config.ts";
 import { Fleet } from "../src/fleet.ts";
+import { Setup } from "../src/setup.ts";
+import { Watches } from "../src/watches.ts";
 
 const configs = [PrinterConfig.parse({ id: "u1", name: "U1", driver: "simulated", model: "u1" })];
 const local = { host: "127.0.0.1:4170" };
@@ -17,15 +20,23 @@ let app: FastifyInstance;
 let emit: (event: DriverEvent) => void;
 let webRoot: string;
 
+async function start(heartbeatMs: number) {
+  const watches = new Watches(async (args) => {
+    emit = args.emit;
+    await new Promise(() => {});
+  });
+  const fleet = new Fleet(watches);
+  const file = await ConfigFile.open(webRoot, {});
+  app = await buildApp({ fleet, setup: new Setup({ file, fleet, watches }), webRoot, heartbeatMs });
+  await app.ready();
+  fleet.sync(configs);
+}
+
 beforeEach(async () => {
   webRoot = await mkdtemp(join(tmpdir(), "layeryard-web-"));
   await writeFile(join(webRoot, "index.html"), "<title>LayerYard</title>");
-  const fleet = new Fleet(configs, async (args) => {
-    emit = args.emit;
-  });
-  app = await buildApp({ fleet, webRoot });
-  await app.ready();
-  await fleet.run(new AbortController().signal);
+  await writeFile(join(webRoot, "layeryard.config.json"), JSON.stringify({ printers: [] }));
+  await start(60_000);
 });
 afterEach(async () => {
   await app.close();
@@ -115,4 +126,27 @@ test("a client that ignores the closing handshake cannot hold up shutdown", asyn
   expect(status).toBe("101");
   await app.close();
   await closed;
+});
+
+test("a quiet fleet is still sent again and again, and a client that answers pings stays", async () => {
+  await app.close();
+  await start(50);
+  await app.listen({ host: "127.0.0.1", port: 0 });
+  // A real client, because an injected one never answers a ping.
+  const socket = new WebSocket(`ws://127.0.0.1:${(app.server.address() as AddressInfo).port}/api/fleet`);
+  const messages: unknown[] = [];
+  socket.addEventListener("message", ({ data }) => messages.push(data));
+  await vi.waitFor(() => expect(messages.length).toBeGreaterThan(6));
+  expect(socket.readyState).toBe(WebSocket.OPEN);
+  expect(messages.at(-1)).toEqual(messages[0]);
+  socket.close();
+});
+
+test("a client that stops answering is dropped", async () => {
+  await app.close();
+  await start(50);
+  const { status, closed } = await silentUpgrade("http://127.0.0.1");
+  expect(status).toBe("101");
+  await closed;
+  await vi.waitFor(() => expect(app.websocketServer.clients.size).toBe(0));
 });

@@ -61,7 +61,7 @@ export const moonrakerSession =
       const target = {
         host: config.host,
         port: config.port,
-        portHint: "Check the port in the config, and that the address belongs to this printer.",
+        portHint: "Check the port, and that the address belongs to this printer.",
       };
 
       // The only place this driver writes to the socket.
@@ -108,7 +108,7 @@ export const moonrakerSession =
       const failed = (error: unknown) => {
         if (!(error instanceof Refused)) {
           return end({
-            reason: `${config.host} answered, but not the way Moonraker does. Check the address and port in the config.`,
+            reason: `${config.host} answered, but not the way Moonraker does. Check the address and port.`,
             retry: "later",
           });
         }
@@ -167,7 +167,7 @@ export const moonrakerSession =
           response.statusCode === 401 || response.statusCode === 403
             ? needsKey(Boolean(config.apiKey))
             : {
-                reason: `Something answers at ${config.host}, but it is not Moonraker. Check the address and port in the config.`,
+                reason: `Something answers at ${config.host}, but it is not Moonraker. Check the address and port.`,
                 retry: "later",
               },
         );
